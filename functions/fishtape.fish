@@ -9,7 +9,7 @@ function fishtape --description "A test runner for Fish"
             echo "       -h, --help          Display help"
         case \*
             if set --local invalid (path filter --invert --type file -- $argv)
-                echo "fishtape: Not a file: \"$invalid[1]\"" >&2 && return 1
+                echo "fishtape: not a file: \"$invalid[1]\"" >&2 && return 1
             end
 
             set --local total 0
