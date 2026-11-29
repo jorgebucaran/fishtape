@@ -31,7 +31,8 @@ not ok 3 runs as root
 # pass 2
 # fail 1"
 
-@test "exits with status 1 if a test fails" (fishtape comparisons.fish >/dev/null) $status -eq 1
+@test "exits with status 1 if a test fails" \
+    (fishtape comparisons.fish >/dev/null) $status -eq 1
 
 @test "reports the expression for anything but a comparison" "$(fishtape expressions.fish 2>/dev/null)" = "\
 TAP version 14
@@ -149,8 +150,7 @@ ok 1 before"
 TAP version 14
 ok 1 before"
 
-@test "keeps the working directory and other environment variables" \
-    "$(EDITOR=vim fishtape environment.fish)" = "\
+@test "keeps the working directory and other environment variables" "$(EDITOR=vim fishtape environment.fish)" = "\
 TAP version 14
 # PWD=$PWD
 # EDITOR=vim
