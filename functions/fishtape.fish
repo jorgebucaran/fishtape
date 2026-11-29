@@ -1,15 +1,24 @@
 function fishtape --description "A test runner for Fish"
-    switch "$argv"
+    if ! set --query argv[1]
+        fishtape --help >&2
+        return 2
+    end
+
+    switch "$argv[1]"
         case -v --version
             echo "fishtape, version 4.0.0-next"
-        case "" -h --help
+        case -h --help
             echo "Usage: fishtape <file>...  Run test files"
             echo "Options:"
             echo "       -v, --version       Display version"
             echo "       -h, --help          Display help"
+        case -\*
+            echo "fishtape: unknown option: \"$argv[1]\" (see fishtape -h for usage)" >&2
+            return 2
         case \*
-            if set --local invalid (path filter --invert --type file -- $argv)
-                echo "fishtape: not a file: \"$invalid[1]\"" >&2 && return 1
+            if set --local missing_files (path filter --invert --type file -- $argv)
+                printf "fishtape: not a file: \"%s\"\n" $missing_files >&2
+                return 2
             end
 
             set --local total 0

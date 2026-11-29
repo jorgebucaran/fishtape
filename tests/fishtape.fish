@@ -8,7 +8,13 @@ cd (path resolve (status dirname)/fixtures)
 @test "fishtape --version displays the version" \
     (fishtape --version | string match --quiet -- 'fishtape, version *.*.*') $status -eq 0
 @test "fishtape -v is short for --version" "$(fishtape -v)" = "$(fishtape --version)"
-@test "fishtape without files displays the help" "$(fishtape)" = "$(fishtape --help)"
+
+set output "$(fishtape 2>&1 >/dev/null)"
+@test "fishtape without files exits with status 2" $status -eq 2
+@test "fishtape without files displays the help on stderr" $output = "$(fishtape --help)"
+
+fishtape --unknown &>/dev/null
+@test "exits with status 2 on an unknown option" $status -eq 2
 
 @echo "Writing tests"
 
@@ -123,7 +129,7 @@ ok 4 two
 @test "exits with status 1 if a test fails" (fishtape example.fish >/dev/null) $status -eq 1
 
 set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
-@test "exits with status 1 if a test file is missing" $status -eq 1
+@test "exits with status 2 if a test file is missing" $status -eq 2
 @test "runs nothing if a test file is missing" -z "$output"
 
 @echo "Testing a plugin"

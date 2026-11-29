@@ -94,7 +94,7 @@ git init --quiet --initial-branch=main
 
 Anything tests write anywhere else, such as your working directory, is yours to remove.
 
-If all the tests pass, `fishtape` exits with status 0. If there are any failures, `fishtape` exits with status 1. If a test file is missing, nothing runs and `fishtape` exits with status 1.
+If all the tests pass, Fishtape exits with status 0. If there are any failures, Fishtape exits with status 1. If a test file is missing, nothing runs and Fishtape exits with status 2.
 
 ## Testing a plugin
 
