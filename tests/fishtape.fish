@@ -132,6 +132,19 @@ set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
 @test "exits with status 2 if a test file is missing" $status -eq 2
 @test "runs nothing if a test file is missing" -z "$output"
 
+command cp (status fish-path) $TMPDIR/fish
+@test "runs test files after the shell's fish binary is deleted" "$($TMPDIR/fish --no-config --command "
+    source $(functions --details fishtape)
+    command rm $TMPDIR/fish
+    fishtape passing.fish")" = "\
+TAP version 14
+ok 1 one
+ok 2 two
+
+1..2
+# pass 2
+# ok"
+
 @echo "Testing a plugin"
 
 command cp -R ponyo $TMPDIR

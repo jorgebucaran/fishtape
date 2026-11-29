@@ -24,6 +24,7 @@ function fishtape --description "A test runner for Fish"
             set --local total 0
             set --local failed 0
             set --local fish_path (status fish-path)
+            test -x "$fish_path" || set fish_path fish
 
             echo "TAP version 14"
 
