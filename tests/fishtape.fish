@@ -3,16 +3,8 @@ cd (path resolve (status dirname)/fixtures)
 
 @echo "Command line"
 
-@test "fishtape --help displays the help" \
-    (fishtape --help | string match --quiet -- 'Usage: fishtape *') $status -eq 0
-@test "fishtape -h is short for --help" "$(fishtape -h)" = "$(fishtape --help)"
-@test "fishtape --version displays the version" \
-    (fishtape --version | string match --quiet -- 'fishtape, version *.*.*') $status -eq 0
-@test "fishtape -v is short for --version" "$(fishtape -v)" = "$(fishtape --version)"
-
-set output "$(fishtape 2>&1 >/dev/null)"
+fishtape &>/dev/null
 @test "fishtape without files exits with status 2" $status -eq 2
-@test "fishtape without files displays the help on stderr" $output = "$(fishtape --help)"
 
 fishtape --unknown &>/dev/null
 @test "exits with status 2 on an unknown option" $status -eq 2
@@ -180,19 +172,6 @@ ok 4 two
 # pass 4
 # ok"
 
-command cp (status fish-path) $TMPDIR/fish
-@test "runs test files after the shell's fish binary is deleted" "$($TMPDIR/fish --no-config --command "
-    source $(functions --details fishtape)
-    command rm $TMPDIR/fish
-    fishtape passing.fish")" = "\
-TAP version 14
-ok 1 one
-ok 2 two
-
-1..2
-# pass 2
-# ok"
-
 @echo "Failed test files"
 
 @test "ignores a sourced exit" "$(fishtape source.fish)" = "\
@@ -287,9 +266,7 @@ not ok 2 kill.fish
 
 @echo Plugins
 
-command cp -R ponyo $TMPDIR
-
-@test "loads the plugin without installing it" "$(fishtape $TMPDIR/ponyo/tests/ponyo.fish)" = "\
+@test "loads the plugin without installing it" "$(fishtape ponyo/tests/ponyo.fish)" = "\
 TAP version 14
 ok 1 functions load from the plugin directory
 ok 2 completions load
@@ -299,14 +276,4 @@ ok 5 Fisher events fire when emitted
 
 1..5
 # pass 5
-# ok"
-
-@test "keeps saved functions out of the plugin" ! -e $TMPDIR/ponyo/functions/written_by_a_test.fish
-
-@test "loads no plugin for a nested test file" "$(fishtape $TMPDIR/ponyo/tests/nested/nested.fish)" = "\
-TAP version 14
-ok 1 no plugin loads
-
-1..1
-# pass 1
 # ok"

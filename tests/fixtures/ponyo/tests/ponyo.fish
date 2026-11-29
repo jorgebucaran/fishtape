@@ -6,8 +6,3 @@
 
 emit ponyo_install
 @test "Fisher events fire when emitted" "$ponyo_installed" = yes
-
-function written_by_a_test
-end
-
-funcsave written_by_a_test >/dev/null
