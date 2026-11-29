@@ -2,7 +2,7 @@
 
 > A test runner for [Fish](https://fishshell.com), the friendly interactive shell.
 
-Fishtape tests your Fish scripts, functions and plugins without ever leaving your favorite shell. Each test checks an ordinary [`test`](https://fishshell.com/docs/current/cmds/test.html) expression, the kind you already write in `if` conditions. There's no assertion language to learn.
+Fishtape tests your Fish scripts, functions and plugins, and the tests are Fish too. Each test checks an ordinary [`test`](https://fishshell.com/docs/current/cmds/test.html) expression, the kind you already write in `if` conditions. There's no assertion language to learn.
 
 - Prints readable results as tests run, in standard [TAP](https://testanything.org)
 - Runs tests against a temporary configuration, not yours
@@ -28,7 +28,7 @@ Write a test as `@test`, a description and a `test` expression.
 @test "runs as root" $USER = root
 ```
 
-Save them in `tests/example.fish` and run it with `fishtape`.
+Save them in a file, like `tests/example.fish`, and run it with `fishtape`.
 
 ```console
 $ fishtape tests/example.fish
