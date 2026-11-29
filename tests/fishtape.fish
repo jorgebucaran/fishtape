@@ -1,9 +1,10 @@
 source (status dirname)/../functions/fishtape.fish
 cd (path resolve (status dirname)/fixtures)
 
-@echo Options
+@echo "Command line"
 
-@test "fishtape --help displays the help" (fishtape --help | string match --quiet -- 'Usage: fishtape *') $status -eq 0
+@test "fishtape --help displays the help" \
+    (fishtape --help | string match --quiet -- 'Usage: fishtape *') $status -eq 0
 @test "fishtape -h is short for --help" "$(fishtape -h)" = "$(fishtape --help)"
 @test "fishtape --version displays the version" \
     (fishtape --version | string match --quiet -- 'fishtape, version *.*.*') $status -eq 0
@@ -16,9 +17,13 @@ set output "$(fishtape 2>&1 >/dev/null)"
 fishtape --unknown &>/dev/null
 @test "exits with status 2 on an unknown option" $status -eq 2
 
-@echo "Writing tests"
+set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
+@test "exits with status 2 if a test file is missing" $status -eq 2
+@test "runs nothing if a test file is missing" -z "$output"
 
-@test "matches the README example" "$(fishtape example.fish)" = "\
+@echo "TAP output"
+
+@test "reports the operator and both sides of a failed comparison" "$(fishtape comparisons.fish)" = "\
 TAP version 14
 ok 1 the ultimate question
 ok 2 uppercases a word
@@ -27,12 +32,14 @@ not ok 3 runs as root
     operator: \"=\"
     expected: \"root\"
     actual: \"jb\"
-    at: \"$PWD/example.fish:5\"
+    at: \"$PWD/comparisons.fish:5\"
   ...
 
 1..3
 # pass 2
 # fail 1"
+
+@test "exits with status 1 if a test fails" (fishtape comparisons.fish >/dev/null) $status -eq 1
 
 @test "reports the expression for anything but a comparison" "$(fishtape expressions.fish 2>/dev/null)" = "\
 TAP version 14
@@ -84,7 +91,54 @@ ok 1 passes
 # pass 1
 # ok"
 
-@echo "Running tests"
+@test "escapes descriptions for TAP and values for YAML" "$(fishtape escaping.fish)" = "\
+TAP version 14
+ok 1 a description with \# and \\\\ in it
+not ok 2 lines
+  ---
+    operator: \"=\"
+    expected: \"1\"
+    actual: |-
+      1
+      2
+    at: \"$PWD/escaping.fish:2\"
+  ...
+not ok 3 indented lines
+  ---
+    operator: \"=\"
+    expected: \"1\"
+    actual: |2-
+       1
+      2
+    at: \"$PWD/escaping.fish:3\"
+  ...
+not ok 4 invisible characters
+  ---
+    operator: \"=\"
+    expected: \"x\"
+    actual: \"a\tb\e[0m\x07\"
+    at: \"$PWD/escaping.fish:4\"
+  ...
+not ok 5 lines with a tab
+  ---
+    operator: \"=\"
+    expected: \"1\"
+    actual: \"1\t\n2\"
+    at: \"$PWD/escaping.fish:5\"
+  ...
+not ok 6 lines with a final newline
+  ---
+    operator: \"=\"
+    expected: \"1\"
+    actual: \"1\n2\n\"
+    at: \"$PWD/escaping.fish:6\"
+  ...
+
+1..6
+# pass 1
+# fail 5"
+
+@echo "Test files"
 
 set output (fishtape shell.fish shell.fish)
 @test "runs each test file in a new shell" $status -eq 0
@@ -103,7 +157,7 @@ ok 1 before"
 TAP version 14
 ok 1 before"
 
-@test "leaves the working directory and other environment variables as they are" \
+@test "keeps the working directory and other environment variables" \
     "$(EDITOR=vim fishtape environment.fish)" = "\
 TAP version 14
 # PWD=$PWD
@@ -126,12 +180,6 @@ ok 4 two
 # pass 4
 # ok"
 
-@test "exits with status 1 if a test fails" (fishtape example.fish >/dev/null) $status -eq 1
-
-set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
-@test "exits with status 2 if a test file is missing" $status -eq 2
-@test "runs nothing if a test file is missing" -z "$output"
-
 command cp (status fish-path) $TMPDIR/fish
 @test "runs test files after the shell's fish binary is deleted" "$($TMPDIR/fish --no-config --command "
     source $(functions --details fishtape)
@@ -145,33 +193,7 @@ ok 2 two
 # pass 2
 # ok"
 
-@echo "Testing a plugin"
-
-command cp -R ponyo $TMPDIR
-
-@test "loads the plugin without installing it" "$(fishtape $TMPDIR/ponyo/tests/ponyo.fish)" = "\
-TAP version 14
-ok 1 functions load from the plugin directory
-ok 2 completions load
-ok 3 conf.d runs
-ok 4 no Fisher events fire
-ok 5 Fisher events fire when emitted
-
-1..5
-# pass 5
-# ok"
-
-@test "keeps saved functions out of the plugin" ! -e $TMPDIR/ponyo/functions/written_by_a_test.fish
-
-@test "loads no plugin for a nested test file" "$(fishtape $TMPDIR/ponyo/tests/nested/nested.fish)" = "\
-TAP version 14
-ok 1 no plugin loads
-
-1..1
-# pass 1
-# ok"
-
-@echo Failures
+@echo "Failed test files"
 
 @test "ignores a sourced exit" "$(fishtape source.fish)" = "\
 TAP version 14
@@ -214,7 +236,7 @@ not ok 2 status.fish
 
 set output "$(fishtape exit.fish passing.fish)"
 @test "exits with status 1 if a test file calls exit" $status -eq 1
-@test "fails a test file that calls exit and moves on to the next test file" $output = "\
+@test "fails a test file that calls exit and runs the next one" $output = "\
 TAP version 14
 ok 1 before
 not ok 2 exit.fish
@@ -263,51 +285,28 @@ not ok 2 kill.fish
 # pass 1
 # fail 1"
 
-@echo Output
+@echo Plugins
 
-@test "escapes descriptions for TAP and values for YAML" "$(fishtape escaping.fish)" = "\
+command cp -R ponyo $TMPDIR
+
+@test "loads the plugin without installing it" "$(fishtape $TMPDIR/ponyo/tests/ponyo.fish)" = "\
 TAP version 14
-ok 1 a description with \# and \\\\ in it
-not ok 2 lines
-  ---
-    operator: \"=\"
-    expected: \"1\"
-    actual: |-
-      1
-      2
-    at: \"$PWD/escaping.fish:2\"
-  ...
-not ok 3 indented lines
-  ---
-    operator: \"=\"
-    expected: \"1\"
-    actual: |2-
-       1
-      2
-    at: \"$PWD/escaping.fish:3\"
-  ...
-not ok 4 invisible characters
-  ---
-    operator: \"=\"
-    expected: \"x\"
-    actual: \"a\tb\e[0m\x07\"
-    at: \"$PWD/escaping.fish:4\"
-  ...
-not ok 5 lines with a tab
-  ---
-    operator: \"=\"
-    expected: \"1\"
-    actual: \"1\t\n2\"
-    at: \"$PWD/escaping.fish:5\"
-  ...
-not ok 6 lines with a final newline
-  ---
-    operator: \"=\"
-    expected: \"1\"
-    actual: \"1\n2\n\"
-    at: \"$PWD/escaping.fish:6\"
-  ...
+ok 1 functions load from the plugin directory
+ok 2 completions load
+ok 3 conf.d runs
+ok 4 no Fisher events fire
+ok 5 Fisher events fire when emitted
 
-1..6
+1..5
+# pass 5
+# ok"
+
+@test "keeps saved functions out of the plugin" ! -e $TMPDIR/ponyo/functions/written_by_a_test.fish
+
+@test "loads no plugin for a nested test file" "$(fishtape $TMPDIR/ponyo/tests/nested/nested.fish)" = "\
+TAP version 14
+ok 1 no plugin loads
+
+1..1
 # pass 1
-# fail 5"
+# ok"
