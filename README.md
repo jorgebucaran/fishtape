@@ -1,6 +1,6 @@
 # Fishtape
 
-> A test runner for [Fish](https://fishshell.com), the friendly interactive shell.
+> A test runner for [Fish](https://fishshell.com).
 
 Fishtape tests your Fish scripts, functions and plugins, and the tests are Fish too. Each test checks an ordinary [`test`](https://fishshell.com/docs/current/cmds/test.html) expression, the kind you already write in `if` conditions. There's no assertion language to learn.
 
