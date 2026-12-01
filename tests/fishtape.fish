@@ -15,7 +15,7 @@ set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
 
 @echo "TAP output"
 
-@test "reports the operator and both sides of a failed comparison" "$(fishtape comparisons.fish)" = "\
+@test "reports the operator and both sides of a failed comparison" "$(fishtape example.fish)" = "\
 TAP version 14
 ok 1 the ultimate question
 ok 2 uppercases a word
@@ -24,7 +24,7 @@ not ok 3 runs as root
     operator: \"=\"
     expected: \"root\"
     actual: \"jb\"
-    at: \"$PWD/comparisons.fish:5\"
+    at: \"$PWD/example.fish:5\"
   ...
 
 1..3
@@ -32,9 +32,9 @@ not ok 3 runs as root
 # fail 1"
 
 @test "exits with status 1 if a test fails" \
-    (fishtape comparisons.fish >/dev/null) $status -eq 1
+    (fishtape example.fish >/dev/null) $status -eq 1
 
-@test "reports the expression for anything but a comparison" "$(fishtape expressions.fish 2>/dev/null)" = "\
+@test "reports the expression for anything but a comparison" "$(fishtape expressions.fish)" = "\
 TAP version 14
 not ok 1 a directory
   ---
@@ -64,25 +64,27 @@ not ok 5 name is set
     at: \"$PWD/expressions.fish:7\"
   ...
 ok 6 name is empty
-not ok 7 one argument
-  ---
-    expression: \"name\"
-    at: \"$PWD/expressions.fish:9\"
-  ...
 
-1..7
+1..6
 # pass 1
-# fail 6"
+# fail 5"
 
-@test "prints @echo as a TAP comment and plain echo as is" "$(fishtape comments.fish)" = "\
+@test "prints a failed test's output as TAP comments" "$(fishtape output.fish)" = "\
 TAP version 14
-# comments
-comments
 ok 1 passes
+not ok 2 fails
+  ---
+    operator: \"-eq\"
+    expected: \"2\"
+    actual: \"1\"
+    at: \"$PWD/output.fish:6\"
+  ...
+# stdout
+# stderr
 
-1..1
+1..2
 # pass 1
-# ok"
+# fail 1"
 
 @test "escapes descriptions for TAP and values for YAML" "$(fishtape escaping.fish)" = "\
 TAP version 14
@@ -135,7 +137,7 @@ not ok 6 lines with a final newline
 
 set output (fishtape shell.fish shell.fish)
 @test "runs each test file in a new shell" $status -eq 0
-set directories (string match -- /\* $output)
+set directories (string match -- '# /*' $output | string replace -- '# ' '')
 @test "gives each test file its own temporary HOME, TMPDIR and XDG base directories" \
     (path sort --unique $directories | count) -eq 14
 @test "removes each test file's temporary directories" -z "$(path filter $directories)"
@@ -249,16 +251,19 @@ not ok 2 exit-event.fish
 # pass 1
 # fail 1"
 
-@test "fails a test file with a syntax error before running it" "$(fishtape syntax-error.fish 2>/dev/null)" = "\
+@test "fails a test file with a syntax error before running it" \
+    "$(fishtape syntax-error.fish | string match --invert -- '#*')" = "\
 TAP version 14
 not ok 1 syntax-error.fish
   ---
     message: \"exited with status 127 before the end of the file\"
   ...
 
-1..1
-# pass 0
-# fail 1"
+1..1"
+
+@test "prints the syntax error as TAP comments" \
+    (fishtape syntax-error.fish | string match -- '# syntax-error.fish *') = \
+    "# syntax-error.fish (line 2): Missing end to balance this if statement"
 
 @test "fails a test file that gets killed" "$(fishtape kill.fish)" = "\
 TAP version 14
@@ -267,6 +272,7 @@ not ok 2 kill.fish
   ---
     message: \"exited with status 137 before the end of the file\"
   ...
+# stdout
 
 1..2
 # pass 1

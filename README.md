@@ -90,7 +90,7 @@ Wrap a command in `"$(...)"` to compare its whole output as one string, even whe
 
 ### Printing comments
 
-To print a message, use `@echo`. It writes the message as a TAP comment, and plain `echo` output isn't valid TAP.
+To print a message, use `@echo`. It writes the message as a TAP comment. Fishtape shows other output, like plain `echo` or standard error, only when a test fails.
 
 ```fish
 @echo string tests

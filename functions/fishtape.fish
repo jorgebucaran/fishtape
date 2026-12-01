@@ -33,16 +33,20 @@ function fishtape --description "A test runner for Fish"
                 command mkdir $temp/{home,tmp,run}
                 printf "%s\n" $total $failed >$temp/result
 
-                $fish_path --no-config --no-execute -- $file &&
-                    HOME=$temp/home TMPDIR=$temp/tmp XDG_RUNTIME_DIR=$temp/run XDG_CONFIG_HOME=$temp/config \
-                        XDG_DATA_HOME=$temp/data XDG_STATE_HOME=$temp/state XDG_CACHE_HOME=$temp/cache \
-                        $fish_path (status filename) (path resolve -- $file) $temp/result </dev/null
+                $fish_path --no-config --no-execute -- $file 2>$temp/output && \
+                    HOME=$temp/home \
+                    TMPDIR=$temp/tmp \
+                    XDG_RUNTIME_DIR=$temp/run \
+                    XDG_CONFIG_HOME=$temp/config \
+                    XDG_DATA_HOME=$temp/data \
+                    XDG_STATE_HOME=$temp/state \
+                    XDG_CACHE_HOME=$temp/cache \
+                    $fish_path (status filename) (path resolve -- $file) $temp 3>&1 >>$temp/output 2>&1 </dev/null
 
                 set --local code $status
                 test -e $temp/result || return 130
 
                 read --line total failed done <$temp/result
-                command rm -rf $temp
 
                 if test -z "$done" || test $code -ne 0
                     set total (math $total + 1)
@@ -53,7 +57,10 @@ function fishtape --description "A test runner for Fish"
                         echo "    message: \"ended with status $code\"" ||
                         echo "    message: \"exited with status $code before the end of the file\""
                     echo "  ..."
+                    string replace --regex -- '^' '# ' <$temp/output
                 end
+
+                command rm -rf $temp
             end
 
             echo
@@ -67,10 +74,10 @@ end
 set --query argv[1] || exit 0
 
 set --global _fishtape_file $argv[1]
-set --global _fishtape_result $argv[2]
+set --global _fishtape_temp $argv[2]
 
 function _fishtape_sigint --on-signal SIGINT
-    command rm -rf (path dirname $_fishtape_result)
+    command rm -rf $_fishtape_temp
     functions --erase _fishtape_sigint
     command kill -INT $fish_pid
 end
@@ -86,7 +93,7 @@ begin
 end
 
 function @echo
-    echo "# $argv"
+    echo "# $argv" >&3
 end
 
 function @test --argument-names description
@@ -95,7 +102,7 @@ function @test --argument-names description
     set --local expression (string escape -- $argv)
     set --query argv[2] || set --append argv "" # emulates test-require-arg
 
-    read --line --local total failed <$_fishtape_result
+    read --line --local total failed <$_fishtape_temp/result
     set total (math $total + 1)
 
     if test $argv
@@ -140,14 +147,19 @@ function @test --argument-names description
         end
 
         echo "  ..."
-    end
+        string replace --regex -- '^' '# ' <$_fishtape_temp/output
+    end >&3
 
-    printf "%s\n" $total $failed >$_fishtape_result
+    true >$_fishtape_temp/output
+    printf "%s\n" $total $failed >$_fishtape_temp/result
 end
 
 function exit
     set --local code $argv $status
-    LC_ALL=C status print-stack-trace | string replace --filter -- 'from sourcing file ' '' | read --local file
+
+    LC_ALL=C status print-stack-trace |
+        string replace --filter -- 'from sourcing file ' '' | read --local file
+
     test -z "$file" -o "$file" = $_fishtape_file && set --global _fishtape_exit
     builtin exit $code[1]
 end
@@ -155,6 +167,6 @@ end
 source $_fishtape_file
 
 set --local code $status
-set --query _fishtape_exit || echo done >>$_fishtape_result
+set --query _fishtape_exit || echo done >>$_fishtape_temp/result
 
 builtin exit $code

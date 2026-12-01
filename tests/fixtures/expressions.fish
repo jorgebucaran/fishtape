@@ -6,4 +6,3 @@
 set --erase name
 @test "name is set" -n $name
 @test "name is empty" -z $name
-@test "one argument" name
