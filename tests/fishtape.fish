@@ -150,6 +150,14 @@ ok 1 before"
 TAP version 14
 ok 1 before"
 
+@test "runs each test file with an empty standard input" "$(echo input | fishtape stdin.fish)" = "\
+TAP version 14
+ok 1 standard input is empty
+
+1..1
+# pass 1
+# ok"
+
 @test "keeps the working directory and other environment variables" "$(EDITOR=vim fishtape environment.fish)" = "\
 TAP version 14
 # PWD=$PWD

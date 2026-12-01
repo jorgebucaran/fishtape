@@ -36,7 +36,7 @@ function fishtape --description "A test runner for Fish"
                 $fish_path --no-config --no-execute -- $file &&
                     HOME=$temp/home TMPDIR=$temp/tmp XDG_RUNTIME_DIR=$temp/run XDG_CONFIG_HOME=$temp/config \
                         XDG_DATA_HOME=$temp/data XDG_STATE_HOME=$temp/state XDG_CACHE_HOME=$temp/cache \
-                        $fish_path (status filename) (path resolve -- $file) $temp/result
+                        $fish_path (status filename) (path resolve -- $file) $temp/result </dev/null
 
                 set --local code $status
                 test -e $temp/result || return 130
