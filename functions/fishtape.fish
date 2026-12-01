@@ -6,7 +6,7 @@ function fishtape --description "A test runner for Fish"
 
     switch "$argv[1]"
         case -v --version
-            echo "fishtape, version 4.0.0"
+            echo "fishtape, version 4.1.0"
         case -h --help
             echo "Usage: fishtape <file>...  Run test files"
             echo "Options:"
