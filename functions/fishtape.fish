@@ -122,7 +122,8 @@ function @test --argument-names description
         test (count $argv) = 3 || set keys expression
 
         LC_ALL=C status print-stack-trace |
-            string replace --filter --regex -- '^\s+called on line (\d+) of file (.+)$' '$2:$1' | read --local at
+            string replace --filter --regex -- '^\s+called on line (\d+) of file (.+)$' '$2:$1' |
+            read --local at
 
         echo "not ok $total $description"
         echo "  ---"
@@ -136,7 +137,9 @@ function @test --argument-names description
                 printf "      %s\n" (string split -- \n $value)
             else
                 set value (string replace --all --regex -- '[\\\\"]' '\\\\$0' $value |
-                    string replace --all -- \e '\e' | string replace --all -- \t '\t' | string join '\n')
+                    string replace --all -- \e '\e' |
+                    string replace --all -- \t '\t' |
+                    string join '\n')
 
                 for char in (string match --all --regex -- '[[:cntrl:]]' $value)
                     set value (string replace --all -- $char '\x'(printf %02X "'$char") $value)
@@ -158,7 +161,8 @@ function exit
     set --local code $argv $status
 
     LC_ALL=C status print-stack-trace |
-        string replace --filter -- 'from sourcing file ' '' | read --local file
+        string replace --filter -- 'from sourcing file ' '' |
+        read --local file
 
     test -z "$file" -o "$file" = $_fishtape_file && set --global _fishtape_exit
     builtin exit $code[1]
