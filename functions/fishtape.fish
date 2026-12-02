@@ -30,7 +30,7 @@ function fishtape --description "A test runner for Fish"
 
             for file in $argv
                 set --local temp (command mktemp -d)
-                command mkdir $temp/{home,tmp,run}
+                command mkdir -m 700 $temp/{home,tmp,run}
                 printf "%s\n" $total $failed >$temp/result
 
                 $fish_path --no-config --no-execute -- $file 2>$temp/output && \
