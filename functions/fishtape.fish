@@ -66,8 +66,13 @@ function fishtape --description "A test runner for Fish"
             echo
             echo "1..$total"
             echo "# pass "(math $total - $failed)
-            test $failed -eq 0 && echo "# ok" || echo "# fail $failed"
-            test $failed -eq 0
+
+            if test $failed -eq 0
+                echo "# ok"
+            else
+                echo "# fail $failed"
+                return 1
+            end
     end
 end
 
@@ -165,7 +170,10 @@ function exit
         string replace --filter -- 'from sourcing file ' '' |
         read --local file
 
-    test -z "$file" -o "$file" = $_fishtape_file && set --global _fishtape_exit
+    if test -z "$file" -o "$file" = $_fishtape_file
+        set --global _fishtape_exit
+    end
+
     builtin exit $code[1]
 end
 
