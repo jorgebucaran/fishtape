@@ -164,7 +164,8 @@ function @test --argument-names description
 end
 
 function exit
-    set --local code $argv $status
+    set --local code $status
+    set --query argv[1] && set code $argv[1]
 
     LC_ALL=C status print-stack-trace |
         string replace --filter -- 'from sourcing file ' '' |
@@ -174,7 +175,7 @@ function exit
         set --global _fishtape_exit
     end
 
-    builtin exit $code[1]
+    builtin exit $code
 end
 
 source $_fishtape_file
