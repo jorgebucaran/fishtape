@@ -137,15 +137,19 @@ function @test --argument-names description
             set --local value "$$key"
             set --local lines (string split -- \n $value)
 
-            if set --query lines[2] && test -n "$lines[-1]" && ! string match --quiet --regex -- '[[:cntrl:]]' $lines
+            if set --query lines[2] &&
+                    test -n "$lines[-1]" &&
+                    ! string match --quiet --regex -- '[[:cntrl:]]' $lines
                 set --local indent (string match --quiet -- ' *' $value && echo 2)
                 echo "    $key: |$indent-"
                 printf "      %s\n" $lines
             else
-                set value (string replace --all --regex -- '[\\\\"]' '\\\\$0' $value |
-                    string replace --all -- \e '\e' |
-                    string replace --all -- \t '\t' |
-                    string join '\n')
+                set value (
+                    string replace --all --regex -- '[\\\\"]' '\\\\$0' $value |
+                        string replace --all -- \e '\e' |
+                        string replace --all -- \t '\t' |
+                        string join '\n'
+                )
 
                 for char in (string match --all --regex -- '[[:cntrl:]]' $value)
                     set value (string replace --all -- $char '\x'(printf %02X "'$char") $value)
