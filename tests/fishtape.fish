@@ -69,6 +69,15 @@ ok 6 name is empty
 # pass 1
 # fail 5"
 
+@test "writes each line of an @echo message as a TAP comment" "$(fishtape echo.fish)" = "\
+TAP version 14
+# first line
+# second line
+
+1..0
+# pass 0
+# ok"
+
 @test "prints a failed test's output as TAP comments" "$(fishtape output.fish)" = "\
 TAP version 14
 ok 1 passes

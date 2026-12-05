@@ -102,7 +102,7 @@ begin
 end
 
 function @echo
-    echo "# $argv" >&3
+    printf "# %s\n" (string split -- \n "$argv") >&3
 end
 
 function @test --argument-names description
