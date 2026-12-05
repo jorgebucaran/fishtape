@@ -181,7 +181,7 @@ function exit
         string replace --filter -- 'from sourcing file ' '' |
         read --local file
 
-    if test -z "$file" -o "$file" = $_fishtape_file
+    if test -z "$file" || test "$file" = $_fishtape_file
         set --global _fishtape_exit
     end
 
