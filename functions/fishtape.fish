@@ -53,9 +53,13 @@ function fishtape --description "A test runner for Fish"
                     set failed (math $failed + 1)
                     echo "not ok $total "(string replace --all --regex -- '[\\\\#]' '\\\\$0' $file)
                     echo "  ---"
-                    test -n "$done" &&
-                        echo "    message: \"ended with status $code\"" ||
+
+                    if test -n "$done"
+                        echo "    message: \"ended with status $code\""
+                    else
                         echo "    message: \"exited with status $code before the end of the file\""
+                    end
+
                     echo "  ..."
                     string replace --regex -- '^' '# ' <$temp/output
                 end
