@@ -127,7 +127,9 @@ function @test --argument-names description
         test (count $argv) = 3 || set keys expression
 
         LC_ALL=C status print-stack-trace |
-            string replace --filter --regex -- '^\s+called on line (\d+) of file (.+)$' '$2:$1' |
+            string replace \
+                --filter \
+                --regex -- '^\s+called on line (\d+) of file (.+)$' '$2:$1' |
             read --local at
 
         echo "not ok $total $description"

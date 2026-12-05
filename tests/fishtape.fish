@@ -140,7 +140,8 @@ set output (fishtape shell.fish shell.fish)
 set directories (string match -- '# /*' $output | string replace -- '# ' '')
 @test "gives each test file its own temporary HOME, TMPDIR and XDG base directories" \
     (path sort --unique $directories | count) -eq 14
-@test "removes each test file's temporary directories" -z "$(path filter $directories)"
+@test "removes each test file's temporary directories" \
+    -z "$(path filter $directories)"
 
 set output "$(fishtape sigint.fish passing.fish)"
 @test "exits with status 130 on Ctrl-C" $status -eq 130
