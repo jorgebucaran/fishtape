@@ -128,7 +128,7 @@ function @test --argument-names description
         set --local expected $argv[3]
         set --local actual $argv[1]
         set --local keys operator expected actual
-        test (count $argv) = 3 || set keys expression
+        test (count $argv) -eq 3 || set keys expression
 
         LC_ALL=C status print-stack-trace |
             string replace \
