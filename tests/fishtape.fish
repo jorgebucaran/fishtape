@@ -1,21 +1,21 @@
 source (status dirname)/../functions/fishtape.fish
 cd (path resolve (status dirname)/fixtures)
 
-@echo "Command line"
+@echo 'Command line'
 
 fishtape &>/dev/null
-@test "fishtape without files exits with status 2" $status -eq 2
+@test 'fishtape without files exits with status 2' $status -eq 2
 
 fishtape --unknown &>/dev/null
-@test "exits with status 2 on an unknown option" $status -eq 2
+@test 'exits with status 2 on an unknown option' $status -eq 2
 
 set output "$(fishtape passing.fish missing.fish 2>/dev/null)"
-@test "exits with status 2 if a test file is missing" $status -eq 2
-@test "runs nothing if a test file is missing" -z "$output"
+@test 'exits with status 2 if a test file is missing' $status -eq 2
+@test 'runs nothing if a test file is missing' -z "$output"
 
-@echo "TAP output"
+@echo 'TAP output'
 
-@test "reports the operator and both sides of a failed comparison" "$(fishtape example.fish)" = "\
+@test 'reports the operator and both sides of a failed comparison' "$(fishtape example.fish)" = "\
 TAP version 14
 ok 1 the ultimate question
 ok 2 uppercases a word
@@ -31,10 +31,10 @@ not ok 3 runs as root
 # pass 2
 # fail 1"
 
-@test "exits with status 1 if a test fails" \
+@test 'exits with status 1 if a test fails' \
     (fishtape example.fish >/dev/null) $status -eq 1
 
-@test "reports the expression for anything but a comparison" "$(fishtape expressions.fish)" = "\
+@test 'reports the expression for anything but a comparison' "$(fishtape expressions.fish)" = "\
 TAP version 14
 not ok 1 a directory
   ---
@@ -69,7 +69,7 @@ ok 6 name is empty
 # pass 1
 # fail 5"
 
-@test "writes each line of an @echo message as a TAP comment" "$(fishtape echo.fish)" = "\
+@test 'writes each line of an @echo message as a TAP comment' "$(fishtape echo.fish)" = "\
 TAP version 14
 # first line
 # second line
@@ -95,7 +95,7 @@ not ok 2 fails
 # pass 1
 # fail 1"
 
-@test "escapes descriptions for TAP and values for YAML" "$(fishtape escaping.fish)" = "\
+@test 'escapes descriptions for TAP and values for YAML' "$(fishtape escaping.fish)" = "\
 TAP version 14
 ok 1 a description with \# and \\\\ in it
 not ok 2 lines
@@ -142,27 +142,27 @@ not ok 6 lines with a final newline
 # pass 1
 # fail 5"
 
-@echo "Test files"
+@echo 'Test files'
 
 set output (fishtape shell.fish shell.fish)
-@test "runs each test file in a new shell" $status -eq 0
+@test 'runs each test file in a new shell' $status -eq 0
 set directories (string match -- '# /*' $output | string replace -- '# ' '')
-@test "gives each test file its own temporary HOME, TMPDIR and XDG base directories" \
-    (path sort --unique $directories | count) -eq 14
+@test 'gives each test file its own temporary HOME, TMPDIR and XDG base directories' \
+    "$(path sort --unique $directories | count)" -eq 14
 @test "removes each test file's temporary directories" \
     -z "$(path filter $directories)"
 
 set output "$(fishtape sigint.fish passing.fish)"
-@test "exits with status 130 on Ctrl-C" $status -eq 130
-@test "stops the run on Ctrl-C" $output = "\
+@test 'exits with status 130 on Ctrl-C' $status -eq 130
+@test 'stops the run on Ctrl-C' $output = "\
 TAP version 14
 ok 1 before"
 
-@test "stops the run on Ctrl-C in a sourced file" "$(fishtape sigint-source.fish passing.fish)" = "\
+@test 'stops the run on Ctrl-C in a sourced file' "$(fishtape sigint-source.fish passing.fish)" = "\
 TAP version 14
 ok 1 before"
 
-@test "runs each test file with an empty standard input" "$(echo input | fishtape stdin.fish)" = "\
+@test 'runs each test file with an empty standard input' "$(echo input | fishtape stdin.fish)" = "\
 TAP version 14
 ok 1 standard input is empty
 
@@ -170,7 +170,7 @@ ok 1 standard input is empty
 # pass 1
 # ok"
 
-@test "keeps the working directory and other environment variables" "$(EDITOR=vim fishtape environment.fish)" = "\
+@test 'keeps the working directory and other environment variables' "$(EDITOR=vim fishtape environment.fish)" = "\
 TAP version 14
 # PWD=$PWD
 # EDITOR=vim
@@ -180,8 +180,8 @@ TAP version 14
 # ok"
 
 set output "$(fishtape passing.fish passing.fish)"
-@test "exits with status 0 if all the tests pass" $status -eq 0
-@test "numbers tests across test files" $output = "\
+@test 'exits with status 0 if all the tests pass' $status -eq 0
+@test 'numbers tests across test files' $output = "\
 TAP version 14
 ok 1 one
 ok 2 two
@@ -192,9 +192,9 @@ ok 4 two
 # pass 4
 # ok"
 
-@echo "Failed test files"
+@echo 'Failed test files'
 
-@test "ignores a sourced exit" "$(fishtape source.fish)" = "\
+@test 'ignores a sourced exit' "$(fishtape source.fish)" = "\
 TAP version 14
 ok 1 keeps going
 
@@ -202,7 +202,7 @@ ok 1 keeps going
 # pass 1
 # ok"
 
-@test "ignores a sourced exit in an event handler" "$(fishtape source-event.fish)" = "\
+@test 'ignores a sourced exit in an event handler' "$(fishtape source-event.fish)" = "\
 TAP version 14
 ok 1 before
 ok 2 after
@@ -212,8 +212,8 @@ ok 2 after
 # ok"
 
 set output "$(fishtape return.fish)"
-@test "exits with status 0 if a test file returns early" $status -eq 0
-@test "passes a test file that returns early" $output = "\
+@test 'exits with status 0 if a test file returns early' $status -eq 0
+@test 'passes a test file that returns early' $output = "\
 TAP version 14
 ok 1 before
 
@@ -221,7 +221,7 @@ ok 1 before
 # pass 1
 # ok"
 
-@test "fails a test file that ends with a nonzero status" "$(fishtape status.fish)" = "\
+@test 'fails a test file that ends with a nonzero status' "$(fishtape status.fish)" = "\
 TAP version 14
 ok 1 before
 not ok 2 status.fish
@@ -234,8 +234,8 @@ not ok 2 status.fish
 # fail 1"
 
 set output "$(fishtape exit.fish passing.fish)"
-@test "exits with status 1 if a test file calls exit" $status -eq 1
-@test "fails a test file that calls exit and runs the next one" $output = "\
+@test 'exits with status 1 if a test file calls exit' $status -eq 1
+@test 'fails a test file that calls exit and runs the next one' $output = "\
 TAP version 14
 ok 1 before
 not ok 2 exit.fish
@@ -249,7 +249,7 @@ ok 4 two
 # pass 3
 # fail 1"
 
-@test "fails a test file that calls exit from an event handler" "$(fishtape exit-event.fish)" = "\
+@test 'fails a test file that calls exit from an event handler' "$(fishtape exit-event.fish)" = "\
 TAP version 14
 ok 1 before
 not ok 2 exit-event.fish
@@ -261,7 +261,7 @@ not ok 2 exit-event.fish
 # pass 1
 # fail 1"
 
-@test "fails a test file with a syntax error before running it" \
+@test 'fails a test file with a syntax error before running it' \
     "$(fishtape syntax-error.fish | string match --invert -- '#*')" = "\
 TAP version 14
 not ok 1 syntax-error.fish
@@ -271,11 +271,11 @@ not ok 1 syntax-error.fish
 
 1..1"
 
-@test "prints the syntax error as TAP comments" \
-    (fishtape syntax-error.fish | string match -- '# syntax-error.fish *') = \
-    "# syntax-error.fish (line 2): Missing end to balance this if statement"
+@test 'prints the syntax error as TAP comments' \
+    "$(fishtape syntax-error.fish | string match -- '# syntax-error.fish *')" = \
+    '# syntax-error.fish (line 2): Missing end to balance this if statement'
 
-@test "fails a test file that gets killed" "$(fishtape kill.fish)" = "\
+@test 'fails a test file that gets killed' "$(fishtape kill.fish)" = "\
 TAP version 14
 ok 1 before
 not ok 2 kill.fish
@@ -290,7 +290,7 @@ not ok 2 kill.fish
 
 @echo Plugins
 
-@test "loads the plugin without installing it" "$(fishtape ponyo/tests/ponyo.fish)" = "\
+@test 'loads the plugin without installing it' "$(fishtape ponyo/tests/ponyo.fish)" = "\
 TAP version 14
 ok 1 functions load from the plugin directory
 ok 2 completions load

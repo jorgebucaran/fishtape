@@ -1,4 +1,4 @@
-function fishtape --description "A test runner for Fish"
+function fishtape --description 'A test runner for Fish'
     if ! set --query argv[1]
         fishtape --help >&2
         return 2
@@ -6,18 +6,18 @@ function fishtape --description "A test runner for Fish"
 
     switch "$argv[1]"
         case -v --version
-            echo "fishtape, version 4.1.1"
+            echo 'fishtape, version 4.1.1'
         case -h --help
-            echo "Usage: fishtape <file>...  Run test files"
-            echo "Options:"
-            echo "       -v, --version       Display version"
-            echo "       -h, --help          Display help"
-        case -\*
-            echo "fishtape: unknown option: \"$argv[1]\" (see fishtape -h for usage)" >&2
+            echo 'Usage: fishtape <file>...  Run test files'
+            echo 'Options:'
+            echo '       -v, --version       Display version'
+            echo '       -h, --help          Display help'
+        case '-*'
+            echo "fishtape: unknown option: '$argv[1]' (see fishtape -h for usage)" >&2
             return 2
-        case \*
+        case '*'
             if set --local missing_files (path filter --invert --type file -- $argv)
-                printf "fishtape: not a file: \"%s\"\n" $missing_files >&2
+                printf "fishtape: not a file: '%s'\n" $missing_files >&2
                 return 2
             end
 
@@ -26,12 +26,12 @@ function fishtape --description "A test runner for Fish"
             set --local fish_path (status fish-path)
             test -x "$fish_path" || set fish_path fish
 
-            echo "TAP version 14"
+            echo 'TAP version 14'
 
             for file in $argv
                 set --local temp (command mktemp -d)
                 command mkdir -m 700 $temp/{home,tmp,run}
-                printf "%s\n" $total $failed >$temp/result
+                printf '%s\n' $total $failed >$temp/result
 
                 $fish_path --no-config --no-execute -- $file 2>$temp/output && \
                     HOME=$temp/home \
@@ -51,8 +51,8 @@ function fishtape --description "A test runner for Fish"
                 if test -z "$done" || test $code -ne 0
                     set total (math $total + 1)
                     set failed (math $failed + 1)
-                    echo "not ok $total "(string replace --all --regex -- '[\\\\#]' '\\\\$0' $file)
-                    echo "  ---"
+                    echo "not ok $total $(string replace --all --regex -- '[\\\\#]' '\\\\$0' $file)"
+                    echo '  ---'
 
                     if test -n "$done"
                         echo "    message: \"ended with status $code\""
@@ -60,7 +60,7 @@ function fishtape --description "A test runner for Fish"
                         echo "    message: \"exited with status $code before the end of the file\""
                     end
 
-                    echo "  ..."
+                    echo '  ...'
                     string replace --regex -- '^' '# ' <$temp/output
                 end
 
@@ -69,10 +69,10 @@ function fishtape --description "A test runner for Fish"
 
             echo
             echo "1..$total"
-            echo "# pass "(math $total - $failed)
+            echo "# pass $(math $total - $failed)"
 
             if test $failed -eq 0
-                echo "# ok"
+                echo '# ok'
             else
                 echo "# fail $failed"
                 return 1
@@ -102,14 +102,14 @@ begin
 end
 
 function @echo
-    printf "# %s\n" (string split -- \n "$argv") >&3
+    printf '# %s\n' (string split -- \n "$argv") >&3
 end
 
 function @test --argument-names description
     set description (string replace --all --regex -- '[\\\\#]' '\\\\$0' $description)
     set --erase argv[1]
     set --local expression (string escape -- $argv)
-    set --query argv[2] || set --append argv "" # emulates test-require-arg
+    set --query argv[2] || set --append argv '' # emulates test-require-arg
 
     read --line --local total failed <$_fishtape_temp/result
     set total (math $total + 1)
@@ -137,7 +137,7 @@ function @test --argument-names description
             read --local at
 
         echo "not ok $total $description"
-        echo "  ---"
+        echo '  ---'
 
         for key in $keys at
             set --local value "$$key"
@@ -148,7 +148,7 @@ function @test --argument-names description
                     ! string match --quiet --regex -- '[[:cntrl:]]' $lines
                 set --local indent (string match --quiet -- ' *' $value && echo 2)
                 echo "    $key: |$indent-"
-                printf "      %s\n" $lines
+                printf '      %s\n' $lines
             else
                 set value (
                     string replace --all --regex -- '[\\\\"]' '\\\\$0' $value |
@@ -158,19 +158,19 @@ function @test --argument-names description
                 )
 
                 for char in (string match --all --regex -- '[[:cntrl:]]' $value)
-                    set value (string replace --all -- $char '\x'(printf %02X "'$char") $value)
+                    set value (string replace --all -- $char "\x$(printf %02X "'$char")" $value)
                 end
 
                 echo "    $key: \"$value\""
             end
         end
 
-        echo "  ..."
+        echo '  ...'
         string replace --regex -- '^' '# ' <$_fishtape_temp/output
     end >&3
 
     true >$_fishtape_temp/output
-    printf "%s\n" $total $failed >$_fishtape_temp/result
+    printf '%s\n' $total $failed >$_fishtape_temp/result
 end
 
 function exit

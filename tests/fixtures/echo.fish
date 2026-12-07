@@ -1,2 +1,2 @@
-@echo "first line
-second line"
+@echo 'first line
+second line'

@@ -21,11 +21,11 @@ fisher install jorgebucaran/fishtape
 Write a test as `@test`, a description and a `test` expression.
 
 ```fish
-@test "the ultimate question" (math "6 * 7") -eq 42
+@test 'the ultimate question' "$(math '6 * 7')" -eq 42
 
-@test "uppercases a word" (string upper fish) = FISH
+@test 'uppercases a word' "$(string upper fish)" = FISH
 
-@test "runs as root" $USER = root
+@test 'runs as root' $USER = root
 ```
 
 Save them in a file, like `tests/example.fish`, and run it with `fishtape`.
@@ -56,7 +56,7 @@ Fishtape reports the left side of a comparison as `actual` and the right side as
 For any other expression, Fishtape reports the whole expression.
 
 ```fish
-@test "has a config directory" -d /etc/ponyo
+@test 'has a config directory' -d /etc/ponyo
 ```
 
 ```yaml
@@ -72,7 +72,7 @@ not ok 1 has a config directory
 To test whether a command succeeds, run it in a command substitution and compare `$status`. Keep the command quiet, or its output becomes part of the expression.
 
 ```fish
-@test "repo is clean" (git diff-index --quiet @) $status -eq 0
+@test 'repo is clean' (git diff-index --quiet @) $status -eq 0
 ```
 
 ### Comparing output
@@ -80,12 +80,12 @@ To test whether a command succeeds, run it in a command substitution and compare
 Wrap a command in `"$(...)"` to compare its whole output as one string, even when it's empty or spans several lines. To include standard error, redirect it inside the substitution: `"$(cmd 2>&1)"`.
 
 ```fish
-@test "counts to three" "$(seq 3)" = "\
+@test 'counts to three' "$(seq 3)" = "\
 1
 2
 3"
 
-@test "prints nothing" -z "$(true)"
+@test 'prints nothing' -z "$(true)"
 ```
 
 ### Printing comments
@@ -93,7 +93,7 @@ Wrap a command in `"$(...)"` to compare its whole output as one string, even whe
 To print a message, use `@echo`. It writes the message as a TAP comment. Fishtape shows other output, like plain `echo` or standard error, only when a test fails.
 
 ```fish
-@echo string tests
+@echo 'string tests'
 ```
 
 ## Running tests
@@ -107,7 +107,7 @@ cd $TMPDIR
 
 git init --quiet --initial-branch=main
 
-@test "shows the branch" "$(fish_git_prompt)" = " (main)"
+@test 'shows the branch' "$(fish_git_prompt)" = ' (main)'
 ```
 
 If all the tests pass, Fishtape exits with status 0. If there are any failures, Fishtape exits with status 1. If a test file is missing, nothing runs and Fishtape exits with status 2.
