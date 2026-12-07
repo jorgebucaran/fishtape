@@ -144,7 +144,7 @@ function @test --argument-names description
             set --local lines (string split -- \n $value)
 
             if set --query lines[2] &&
-                    test -n "$lines[-1]" &&
+                    test -n $lines[-1] &&
                     ! string match --quiet --regex -- '[[:cntrl:]]' $lines
                 set --local indent (string match --quiet -- ' *' $value && echo 2)
                 echo "    $key: |$indent-"
@@ -181,7 +181,7 @@ function exit
         string replace --filter -- 'from sourcing file ' '' |
         read --local file
 
-    if test -z "$file" || test "$file" = $_fishtape_file
+    if test -z "$file" || test $file = $_fishtape_file
         set --global _fishtape_exit
     end
 
